@@ -78,6 +78,14 @@ const DEFINITIONS: Omit<ProviderDef, 'baseUrlEnv'>[] = [
     capabilities: { supportsReasoning: true, supportsImages: false },
   },
   {
+    id: 'gemini-web',
+    name: 'Google Gemini Web (0-Token Bridge)',
+    envKey: '',
+    baseUrl: 'http://127.0.0.1:8781',
+    adapterType: 'openai',
+    capabilities: { supportsReasoning: true, supportsImages: true, supportsSystemMessages: true },
+  },
+  {
     id: 'ollama',
     name: 'Ollama (Local)',
     envKey: '',

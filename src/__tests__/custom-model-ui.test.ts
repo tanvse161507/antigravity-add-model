@@ -1291,6 +1291,61 @@ describe('custom model settings in the preserved vendor preload', () => {
     await vi.waitFor(() => expect(dialog.querySelector('#agy-custom-models-section')).toBeTruthy());
     expect(f.document.querySelectorAll('#agy-custom-models-section')).toHaveLength(1);
   });
+
+  it('mounts on the split Models screen introduced in Antigravity 2.43 without mounting in the sidebar', async () => {
+    const f = await fixture(
+      '<div role="dialog" aria-label="Settings" class="settings-modal-container"><div data-testid="settings-sidebar"><button data-testid="settings-nav-item-Models"><span>Models</span></button><button data-testid="settings-nav-item-Usage"><span>Usage</span></button></div><div class="overflow-y-auto"><div id="models-content"><h2>Models</h2></div></div></div>',
+      [model],
+      'http://127.0.0.1:54321/?settingsOpen=true&settingsScreen=Models',
+    );
+    expect(f.document.querySelector('#models-content > #agy-custom-models-section')).toBeTruthy();
+    expect(f.document.querySelector('[data-testid="settings-sidebar"] #agy-custom-models-section')).toBeNull();
+    expect(f.document.querySelectorAll('#agy-custom-models-section')).toHaveLength(1);
+  });
+
+  it('mounts on localized Chinese and Vietnamese Models settings screens via settingsScreen query parameter', async () => {
+    const zh = await fixture(
+      '<div role="dialog" aria-label="\u8bbe\u7f6e" class="settings-modal-container"><div data-testid="settings-sidebar"><h2>\u8bbe\u7f6e</h2><button data-testid="settings-nav-item-Models"><span>\u6a21\u578b</span></button></div><div class="overflow-y-auto"><div id="models-content"><h2>\u6a21\u578b</h2></div></div></div>',
+      [model],
+      'http://127.0.0.1:54321/?settingsOpen=true&settingsScreen=Models',
+    );
+    expect(zh.document.querySelector('#models-content > #agy-custom-models-section')).toBeTruthy();
+    expect(zh.document.querySelector('[data-testid="settings-sidebar"] #agy-custom-models-section')).toBeNull();
+
+    const viDom = await fixture(
+      '<div role="dialog" aria-label="Cài đặt" class="settings-modal-container"><div data-testid="settings-sidebar"><h2>Cài đặt</h2></div><div class="overflow-y-auto"><div id="models-content"><h2>Mô hình</h2></div></div></div>',
+      [model],
+      'http://127.0.0.1:54321/?settingsOpen=true&settingsScreen=Models',
+    );
+    expect(viDom.document.querySelector('#models-content > #agy-custom-models-section')).toBeTruthy();
+  });
+
+  it('does not mount on other split settings screens such as Usage', async () => {
+    const f = await fixture(
+      '<div role="dialog" aria-label="Settings" class="settings-modal-container"><div data-testid="settings-sidebar"><button data-testid="settings-nav-item-Models"><span>Models</span></button><button data-testid="settings-nav-item-Usage"><span>Usage</span></button></div><div class="overflow-y-auto"><div id="usage-content"><h2>Usage</h2></div></div></div>',
+      [model],
+      'http://127.0.0.1:54321/?settingsOpen=true&settingsScreen=Usage',
+    );
+    expect(f.document.querySelector('#agy-custom-models-section')).toBeNull();
+  });
+
+  it('toggles visible Custom Models UI copy between English and Vietnamese', async () => {
+    const f = await fixture();
+    const win = f.document.defaultView!;
+    try {
+      expect(f.document.querySelector('#agy-custom-models-section h2')?.textContent).toBe('Custom Models');
+      expect(f.document.querySelector('#agy-add-model')?.textContent).toBe('Add model');
+      f.document.querySelector<HTMLButtonElement>('#agy-lang-toggle')!.click();
+      expect(f.document.querySelector('#agy-custom-models-section h2')?.textContent).toBe('Mô hình tuỳ chỉnh');
+      expect(f.document.querySelector('#agy-add-model')?.textContent).toBe('Thêm mô hình');
+      expect(f.document.querySelector('#agy-custom-models-section')?.textContent).toContain('Dò cục bộ');
+      f.document.querySelector<HTMLButtonElement>('#agy-lang-toggle')!.click();
+      expect(f.document.querySelector('#agy-custom-models-section h2')?.textContent).toBe('Custom Models');
+      expect(f.document.querySelector('#agy-add-model')?.textContent).toBe('Add model');
+    } finally {
+      win.localStorage?.removeItem('agy-custom-models-lang');
+    }
+  });
 });
 
 describe('Google fleet and native picker search', () => {

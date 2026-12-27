@@ -55,7 +55,12 @@ export async function diagnose(options = {}) {
       add('models', invalid ? 'error' : 'ok', `${models.length} models, ${models.filter(model => model.enabled !== false).length} enabled, ${invalid} invalid`);
     } catch { add('models', 'error', 'Cannot parse/validate the model configuration. Preserve the file and check its JSON syntax.'); }
   }
-  for (const [service, endpoint] of [['proxy', options.proxyUrl || 'http://127.0.0.1:50999'], ['gateway', options.gatewayUrl || 'http://127.0.0.1:51000']]) {
+  const serviceTargets = [
+    ['proxy', options.proxyUrl || 'http://127.0.0.1:50999'],
+    ['gateway', options.gatewayUrl || 'http://127.0.0.1:51000'],
+  ];
+  if (options.geminiWebUrl) serviceTargets.push(['gemini-web-bridge', options.geminiWebUrl]);
+  for (const [service, endpoint] of serviceTargets) {
     try {
       const url = new URL(endpoint);
       if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) throw new Error('Invalid service URL');
@@ -79,14 +84,14 @@ export async function diagnose(options = {}) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   const options = {};
-  const names = { '--resources': 'resources', '--models': 'models', '--proxy-url': 'proxyUrl', '--gateway-url': 'gatewayUrl' };
+  const names = { '--resources': 'resources', '--models': 'models', '--proxy-url': 'proxyUrl', '--gateway-url': 'gatewayUrl', '--gemini-web-url': 'geminiWebUrl' };
   let jsonOutput = false;
   try {
     for (let i = 2; i < process.argv.length; i++) {
       const arg = process.argv[i];
       if (arg === '--json') jsonOutput = true;
       else if (names[arg] && process.argv[i + 1]) options[names[arg]] = process.argv[++i];
-      else throw new Error('Usage: npm run doctor -- [--json] [--resources PATH] [--models FILE] [--proxy-url URL] [--gateway-url URL]');
+      else throw new Error('Usage: npm run doctor -- [--json] [--resources PATH] [--models FILE] [--proxy-url URL] [--gateway-url URL] [--gemini-web-url URL]');
     }
     const report = await diagnose(options);
     console.log(jsonOutput ? JSON.stringify(report, null, 2) : report.checks.map(check => `[${check.status.toUpperCase()}] ${check.name}: ${check.message}`).join('\n'));

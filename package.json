@@ -1,7 +1,7 @@
 {
   "name": "antigravity",
   "productName": "Antigravity",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "Antigravity - Agentic Desktop Application",
   "homepage": "https://antigravity.google",
   "author": {
@@ -29,6 +29,8 @@
     "gateway": "node scripts/gateway.mjs",
     "doctor": "node scripts/doctor.mjs",
     "doctor:repair": "node scripts/deploy.mjs",
+    "win:doctor": "node scripts/windows-doctor.mjs",
+    "win:repatch": "node scripts/windows-doctor.mjs --repatch",
     "mac:clone": "node scripts/macos-clone.mjs",
     "update:check": "node scripts/update-preflight.mjs check",
     "update:prepare": "node scripts/update-preflight.mjs prepare",

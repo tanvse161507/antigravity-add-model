@@ -13,6 +13,7 @@ exports.PROVIDERS = [
     preset('anthropic', 'Anthropic', 'https://api.anthropic.com/v1/messages', 'anthropic'),
     preset('google', 'Google Gemini', 'https://generativelanguage.googleapis.com/v1beta', 'google'),
     preset('google-cloudcode', 'Google Cloud Code account pool', 'https://daily-cloudcode-pa.googleapis.com', 'google', false),
+    preset('gemini-web', 'Google Gemini Web (0-Token Bridge)', 'http://127.0.0.1:8781/v1/chat/completions', 'openai', false),
     preset('openrouter', 'OpenRouter', 'https://openrouter.ai/api/v1/chat/completions'),
     preset('workers-ai', 'Cloudflare Workers AI', 'https://api.cloudflare.com/client/v4/accounts/ACCOUNT_ID/ai/v1/chat/completions'),
     preset('together', 'Together AI', 'https://api.together.ai/v1/chat/completions'),

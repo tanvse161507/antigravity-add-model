@@ -2,6 +2,13 @@
 
 Release history preserved from the project README. Historical entries describe the behavior of their release; see [compatibility and recovery](docs/compatibility.md) for current installation guidance.
 
+## v2.3.0 — 2026-12-27
+
+- **Antigravity 2.43+ split & localized Models settings mount:** `findSettingsMount()` now recognizes the standalone `Models` screen (`?settingsOpen=true&settingsScreen=Models`), localized headings (including Vietnamese and Simplified Chinese), and keeps the panel hidden on non-Models screens such as `Usage`. Model picker search also recognizes localized `Model` / `Mô hình` headers.
+- **Built-in `Google Gemini Web (0-Token Bridge)` provider:** Added the `gemini-web` preset (`http://127.0.0.1:8781/v1/chat/completions`, keyless) across desktop (`src/providers.ts`), local discovery (`src/modelManagement.ts`), and gateway (`gateway/src/provider-catalog.ts`, `gateway/src/adapters/openai.ts`) for pairing with [`tanvse161507/gemini-web-mcp-bridge`](https://github.com/tanvse161507/gemini-web-mcp-bridge) `v0.2.0+`.
+- **Vietnamese UI toggle & `README_vi.md`:** Added an inline `EN / VI` switcher (`#agy-lang-toggle`) inside the **Custom Models** settings toolbar and full Vietnamese documentation in `README_vi.md`.
+- **Windows 1-Click Doctor & Repatch helper:** Added `scripts/windows-doctor.mjs`, `windows-doctor.cmd`, optional `--gemini-web-url` probing in `scripts/doctor.mjs`, and `npm run win:doctor` / `npm run win:repatch` scripts.
+
 ### Unreleased — Antigravity's own gateway mode
 
 - README: a section on the gateway mode of Antigravity 2.15.0 and `agy` 1.2.15, which sends every model request to one address, without a Google sign-in and without this addon. It compares the two, gives a sample `config.json`, and shows how to use the optional gateway as that address. The compatibility guide explains why models saved in the addon are not available in that mode. Both follow Google's documentation and have not been tested with Antigravity itself.

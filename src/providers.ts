@@ -26,6 +26,13 @@ export const PROVIDERS: readonly ProviderPreset[] = [
     'google',
     false,
   ),
+  preset(
+    'gemini-web',
+    'Google Gemini Web (0-Token Bridge)',
+    'http://127.0.0.1:8781/v1/chat/completions',
+    'openai',
+    false,
+  ),
   preset('openrouter', 'OpenRouter', 'https://openrouter.ai/api/v1/chat/completions'),
   preset(
     'workers-ai',

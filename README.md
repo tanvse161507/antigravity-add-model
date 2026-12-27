@@ -10,13 +10,13 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/vahapogut/antigravity-add-model/actions/workflows/ci.yml"><img src="https://github.com/vahapogut/antigravity-add-model/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://github.com/tanvse161507/antigravity-add-model/actions/workflows/ci.yml"><img src="https://github.com/tanvse161507/antigravity-add-model/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="#installation"><img src="https://img.shields.io/badge/Node.js-22.13%2B-339933?logo=nodedotjs&logoColor=white" alt="Node.js 22.13 or newer"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-2563eb" alt="Apache License 2.0"></a>
 </p>
 
 <p align="center">
-  <strong>English</strong> · <a href="README_zh.md">简体中文</a> · <a href="README_es.md">Español</a> · <a href="README_tr.md">Türkçe</a> · <a href="README_ru.md">Русский</a> · <a href="README_hi.md">हिन्दी</a> · <a href="README_ar.md">العربية</a>
+  <strong>English</strong> · <a href="README_vi.md">Tiếng Việt</a> · <a href="README_zh.md">简体中文</a> · <a href="README_es.md">Español</a> · <a href="README_tr.md">Türkçe</a> · <a href="README_ru.md">Русский</a> · <a href="README_hi.md">हिन्दी</a> · <a href="README_ar.md">العربية</a>
 </p>
 
 <p align="center">
@@ -24,8 +24,7 @@
   <a href="#quick-links">Quick links</a> ·
   <a href="#screenshots">Screenshots</a> ·
   <a href="#documentation">Documentation</a> ·
-  <a href="https://github.com/vahapogut/antigravity-add-model/issues/new/choose">Report an issue</a> ·
-  <a href="https://github.com/sponsors/vahapogut">Sponsor</a>
+  <a href="https://github.com/tanvse161507/antigravity-add-model/issues/new/choose">Report an issue</a>
 </p>
 
 ---
@@ -41,6 +40,13 @@ Also interested in Claude? Explore [Claude Desktop & Claude Code CLI Custom Mode
 
 > [!WARNING]
 > **Terms of service and risk.** This is an unofficial addon, not affiliated with or endorsed by Google. It changes how Antigravity runs: Antigravity's Cloud Code traffic goes through a local proxy, which forwards native Google model requests with your Antigravity sign-in and changes the model list Antigravity receives. The optional Google account pool also signs in and calls Cloud Code from the addon itself. Google's terms for Antigravity may not allow this, and Google may suspend Antigravity access for accounts that use it. Read the current terms and decide for yourself; you use the addon at your own risk.
+
+## What's New in v2.3.0
+
+- **Antigravity Desktop 2.43.1+ & localized Settings mount:** Detects the split `Settings → Models` screen (`?settingsScreen=Models`) across English, Vietnamese, Chinese, and other locales without mounting in the sidebar or on `Usage`.
+- **Built-in `Google Gemini Web (0-Token Bridge)` provider:** Preconfigured for `http://127.0.0.1:8781/v1/chat/completions` (no API key required) and discovered automatically via **Discover local / Dò cục bộ** when running [`tanvse161507/gemini-web-mcp-bridge`](https://github.com/tanvse161507/gemini-web-mcp-bridge) (`v0.2.0+`).
+- **Bilingual `EN / VI` UI switcher & [`README_vi.md`](README_vi.md):** Toggle between English and Vietnamese right inside the **Custom Models** settings toolbar.
+- **1-Click Windows Doctor (`windows-doctor.cmd`):** Run `npm run win:doctor` (or double-click `windows-doctor.cmd`) to inspect patch state after auto-updates, and `npm run win:repatch` to reapply.
 
 ## Quick links
 
@@ -194,7 +200,7 @@ This option requires port **50999** and participates in backup/rollback. It is s
 
 ## Add your first model
 
-1. Open **Settings → Models & Usage** (**Models** in older layouts).
+1. Open **Settings → Models** (or **Models & Usage** in earlier layouts).
 2. In **Custom Models**, select **Add model** and choose a provider.
 3. Enter the **API URL** and **API key** when required.
 4. Add models using either of the options below, then select a saved model from the chat picker.
@@ -436,8 +442,6 @@ For a new provider, start with [the desktop preset catalog](src/providers.ts), [
 
 Antigravity logo from [Google's official press assets](https://antigravity.google/press).
 
-Maintained by **[vahapogut](https://github.com/vahapogut)** · [LinkedIn](https://www.linkedin.com/in/abdulvahap-ogut-343992398/)
-
-If the addon saves you time, you can support its maintenance through [GitHub Sponsors](https://github.com/sponsors/vahapogut).
+Originally created by **[vahapogut/antigravity-add-model](https://github.com/vahapogut/antigravity-add-model)** under Apache License 2.0. Enhanced edition (Antigravity 2.43+ mount, Gemini Web 0-Token Bridge preset, Vietnamese UI & docs, Windows Doctor) maintained by **[tanvse161507](https://github.com/tanvse161507)**.
 
 <p align="center"><a href="#quick-links">↑ Back to quick links</a></p>

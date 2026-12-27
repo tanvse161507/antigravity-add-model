@@ -1787,18 +1787,49 @@ window.addEventListener('DOMContentLoaded', () => {
             setStatus(status, String(error), true);
         }
     }
+    function getUiLang() {
+        try {
+            const saved = window.localStorage?.getItem('agy-custom-models-lang');
+            if (saved === 'vi' || saved === 'en')
+                return saved;
+        }
+        catch {
+            // Ignore storage access errors in restricted frames
+        }
+        return /^vi\b/i.test(document.documentElement.lang || '') ? 'vi' : 'en';
+    }
+    function setUiLang(lang) {
+        try {
+            window.localStorage?.setItem('agy-custom-models-lang', lang);
+        }
+        catch {
+            // Ignore storage access errors in restricted frames
+        }
+    }
+    function uiText(en, vi) {
+        return getUiLang() === 'vi' ? vi : en;
+    }
     function findSettingsMount() {
         // Desktop settings are a modal over /c/...; older layouts use a settings route.
         // A chat span saying "MCP" is not evidence that the settings page is open.
-        const settingsRoot = Array.from(document.querySelectorAll('[role="dialog"][aria-label="Settings"],.settings-modal-container,[data-testid="settings-view"],[data-testid="settings-panel"]')).find(isSettingsContent);
+        const settingsRoot = Array.from(document.querySelectorAll('[role="dialog"][aria-label="Settings"],[role="dialog"][aria-label="Cài đặt"],.settings-modal-container,[data-testid="settings-view"],[data-testid="settings-panel"]')).find(isSettingsContent);
         const settingsRoute = /^\/settings(?:\/|$)/i.test(window.location.pathname) || /^#\/?settings(?:\/|\?|$)/i.test(window.location.hash);
         const root = settingsRoot || (settingsRoute ? document.body : null);
         if (!root)
             return null;
         const headings = Array.from(root.querySelectorAll('h1,h2,h3,h4,[role="heading"],div,span'));
+        const isModelsScreen = /^models$/i.test(new URLSearchParams(window.location.search).get('settingsScreen') || '');
         const heading = headings.find((node) => node.children.length === 0 &&
-            /^(Models\s*(?:&|and)\s*Usage|Model Settings|MCP Servers|MCP)$/i.test(node.textContent?.trim() || '') &&
-            isSettingsContent(node));
+            (/^(Models\s*(?:&|and)\s*Usage|Model Settings|MCP Servers|MCP|Mô hình\s*(?:&|và)\s*Mức sử dụng)$/i.test(node.textContent?.trim() || '') ||
+                (/^H[1-4]$/.test(node.tagName) &&
+                    !node.closest('[data-testid="settings-sidebar"]') &&
+                    /^(Models|Mô hình|Các mô hình)$/i.test(node.textContent?.trim() || ''))) &&
+            isSettingsContent(node)) ||
+            (isModelsScreen
+                ? Array.from(root.querySelectorAll('h1,h2,h3,h4,[role="heading"]')).find((node) => !node.closest('[data-testid="settings-sidebar"]') &&
+                    isSettingsContent(node) &&
+                    Boolean(node.textContent?.trim()))
+                : undefined);
         if (heading) {
             const section = heading.closest('section');
             if (section && root.contains(section))
@@ -1836,14 +1867,24 @@ window.addEventListener('DOMContentLoaded', () => {
         const section = element('section');
         section.id = 'agy-custom-models-section';
         section.setAttribute('aria-label', 'Custom Models');
+        const lang = getUiLang();
         const header = element('div', 'agy-toolbar');
-        const addModel = button('Add model', () => openModelModal(), undefined, true);
+        const toolbarRight = element('div', 'agy-actions');
+        const langToggle = button(lang === 'vi' ? 'EN' : 'VI', () => {
+            setUiLang(getUiLang() === 'vi' ? 'en' : 'vi');
+            section.remove();
+            injectCustomModelsSection();
+        });
+        langToggle.id = 'agy-lang-toggle';
+        langToggle.title = uiText('Switch to Vietnamese', 'Chuyển sang Tiếng Anh');
+        const addModel = button(uiText('Add model', 'Thêm mô hình'), () => openModelModal(), undefined, true);
         addModel.id = 'agy-add-model';
-        header.append(element('h2', '', 'Custom Models'), addModel);
+        toolbarRight.append(langToggle, addModel);
+        header.append(element('h2', '', uiText('Custom Models', 'Mô hình tuỳ chỉnh')), toolbarRight);
         const actions = element('div', 'agy-actions');
-        actions.append(button('Discover local', discoverLocal), button('Import', () => openImportExport('import')), button('Export', () => openImportExport('export')), button('Remote gateway', openGateway), button('Diagnostics', openDiagnostics));
-        const search = field(section, 'Search models', 'agy-model-search', searchTerm, 'search');
-        search.placeholder = 'Search by name, model ID or provider';
+        actions.append(button(uiText('Discover local', 'Dò cục bộ'), discoverLocal), button(uiText('Import', 'Nhập'), () => openImportExport('import')), button(uiText('Export', 'Xuất'), () => openImportExport('export')), button(uiText('Remote gateway', 'Gateway từ xa'), openGateway), button(uiText('Diagnostics', 'Chẩn đoán'), openDiagnostics));
+        const search = field(section, uiText('Search models', 'Tìm kiếm mô hình'), 'agy-model-search', searchTerm, 'search');
+        search.placeholder = uiText('Search by name, model ID or provider', 'Tìm theo tên, mã Model ID hoặc nhà cung cấp');
         search.addEventListener('input', () => {
             searchTerm = search.value.trim().toLowerCase();
             void renderCustomModelsList();
@@ -1856,7 +1897,7 @@ window.addEventListener('DOMContentLoaded', () => {
         fleet.hidden = true;
         const status = statusNode();
         status.id = 'agy-main-status';
-        section.prepend(header, element('p', 'agy-muted', 'Provider connections, local models and remote gateways.'), actions);
+        section.prepend(header, element('p', 'agy-muted', uiText('Provider connections, local models and remote gateways.', 'Kết nối nhà cung cấp API, mô hình cục bộ, Gemini Web 0-Token và Gateway từ xa.')), actions);
         section.append(status, fleet, content);
         mount.append(section);
         void renderCustomModelsList();
@@ -1895,7 +1936,8 @@ window.addEventListener('DOMContentLoaded', () => {
                 return false;
             const leaves = Array.from(candidate.querySelectorAll('*')).filter((node) => !node.children.length);
             const labels = leaves.map((node) => node.textContent?.trim() || '').filter(Boolean);
-            return labels.slice(0, 2).includes('Model') && labels.some((label) => /^View\s+Usage$/i.test(label));
+            return (labels.slice(0, 2).some((label) => /^(Model|Mô hình)$/i.test(label)) &&
+                labels.some((label) => /^(View\s+Usage|Xem\s+mức\s+sử\s+dụng)$/i.test(label)));
         });
         if (!menu)
             return;

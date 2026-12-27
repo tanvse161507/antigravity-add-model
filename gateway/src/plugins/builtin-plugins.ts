@@ -75,7 +75,7 @@ function buildPlugin(def: ProviderDef): IProviderPlugin {
     },
 
     validateConfig(config: Record<string, unknown>): string | null {
-      // Local providers (ollama, vllm, lmstudio) don't need API keys
+      // Local keyless providers (gemini-web, ollama, vllm, lmstudio) don't need API keys
       if (!def.envKey) return null;
       if (!config.apiKey && !getProviderApiKey(def)) {
         return `Missing API key — set ${def.envKey} in .env or provide it in config`;

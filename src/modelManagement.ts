@@ -848,6 +848,7 @@ export function createModelManager(
     },
     async discoverLocal() {
       const targets = [
+        ['gemini-web', 8781],
         ['ollama', 11434],
         ['lmstudio', 1234],
         ['llamacpp', 8080],
